@@ -19,7 +19,6 @@ def parse_frontmatter(path: Path) -> dict:
     if len(parts) < 3:
         raise ValueError(f"{path}: malformed frontmatter")
     data = yaml.safe_load(parts[1])
-    data["_body"] = parts[2].strip()
     return data
 
 
@@ -141,11 +140,6 @@ def build_html(data: dict, concise: bool = False) -> str:
                 )
             parts.append("</li>")
         parts.append("</ul>")
-
-    # Body prose (plain text — newlines become <br> pairs)
-    if body:
-        body_html = escape(body).replace("\n\n", "</p><p>").replace("\n", "<br>")
-        parts.append(f'<p style="margin:0 0 20px 0;">{body_html}</p>')
 
     return "\n".join(parts)
 
