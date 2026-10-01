@@ -32,6 +32,7 @@ features:
   - title: "Feature Title"
     description: "What the feature does."
     category: "Category (e.g. Performance, API, Security, MLOps, Platform, Core)"
+    value: "Why a business should care about this feature."
 ---
 
 IMPORTANT: version MUST be a quoted string (e.g. version: "2.8"), never a bare number.

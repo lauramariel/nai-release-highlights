@@ -65,7 +65,11 @@ def build_html(data: dict, concise: bool = False) -> str:
             parts.append('<ul style="margin:0 0 20px 0;padding-left:20px;">')
             for f in features:
                 title = escape(f.get("title", ""))
-                parts.append(f'<li style="margin-bottom:4px;">{title}</li>')
+                value = escape(f.get("value", ""))
+                if value:
+                    parts.append(f'<li style="margin-bottom:10px;"><strong>{title}</strong><br><span style="color:#4a5568;font-size:14px;"><em>{value}</em></span></li>')
+                else:
+                    parts.append(f'<li style="margin-bottom:4px;">{title}</li>')
             parts.append("</ul>")
         return "\n".join(parts)
 
@@ -83,12 +87,17 @@ def build_html(data: dict, concise: bool = False) -> str:
             desc = escape(f.get("description", ""))
             cat = f.get("category", "")
             badge = category_badge(cat) if cat else ""
+            value = escape(f.get("value", ""))
             parts.append(
                 f"<li style=\"margin-bottom:10px;\">"
-                f'<strong>{title}</strong>{badge}'
-                f'<br><span style="color:#4a5568;font-size:14px;">{desc}</span>'
-                f"</li>"
+                f"<strong>{title}</strong>{badge}"
+                f'<br><span style="color:#4a5568;font-size:14px;"><strong>How It Works:</strong>{desc}</span>'
             )
+            if value:
+                parts.append(
+                    f'<br><span style="color:#4a5568;font-size:14px;"><strong>Business Value:</strong> {value}</span>'
+                )
+            parts.append("</li>")
         parts.append("</ul>")
 
     # Fixed Issues
