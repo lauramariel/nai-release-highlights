@@ -30,7 +30,7 @@ release_date: YYYY-MM-DD
 summary: "One or two sentence overview of this release."
 features:
   - title: "Feature Title"
-    description: "What the feature does."
+    description: "What the feature does. If the feature is Tech Preview, make sure to include that."
     category: "Category (e.g. Performance, API, Security, MLOps, Platform, Core)"
     value: "Why a business should care about this feature."
 ---
