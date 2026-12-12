@@ -10,6 +10,7 @@ const releases = defineCollection({
       title: z.string(),
       description: z.string(),
       category: z.string(),
+      value: z.string().optional(),
     })).default([]),
     fixed_issues: z.array(z.object({
       title: z.string(),

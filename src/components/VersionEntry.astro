@@ -29,7 +29,10 @@ const dateStr = release_date.toLocaleDateString('en-US', { month: 'long', year: 
           <li>
             <details>
               <summary>{f.title}</summary>
-              <p class="feature-desc">{f.description}</p>
+              <ul class="feature-detail">
+                <li><strong>How it works:</strong> {f.description}</li>
+                {f.value && <li><strong>Business value:</strong> {f.value}</li>}
+              </ul>
             </details>
           </li>
         ))}
@@ -72,9 +75,12 @@ const dateStr = release_date.toLocaleDateString('en-US', { month: 'long', year: 
   .feature-list details summary::-webkit-details-marker { display: none; }
   .feature-list details[open] summary { color: var(--text); }
 
-  .feature-desc {
-    font-size: 13px; color: var(--text-muted); line-height: 1.5;
-    margin-top: 4px; padding-left: 12px;
+  .feature-detail {
+    list-style: disc; font-size: 13px; color: var(--text-muted); line-height: 1.5;
+    margin-top: 4px; padding: 0 0 0 28px;
     border-left: 2px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
   }
+  .feature-detail li { font-size: 13px; }
+  .feature-detail strong { color: var(--text); font-weight: 600; }
 </style>
