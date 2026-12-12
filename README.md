@@ -72,8 +72,28 @@ npm run deploy           # deploy to production immediately
    git commit -m "Add v2.9 release notes"
    git push -u origin nai_2.9
    ```
-6. Review the [branch preview](#branch-previews) at `https://nai-2-9-nai-timeline.lauram93.workers.dev`.
-7. When the release is ready to publish, merge the branch into `main`. Cloudflare deploys it to production.
+6. Regenerate the intranet HTML block and commit it (see [Intranet HTML block](#intranet-html-block)):
+   ```bash
+   npm run notes:html
+   git add src/generated/release_notes_all.html
+   git commit -m "Regenerate intranet HTML for v2.9"
+   git push
+   ```
+7. Review the [branch preview](#branch-previews) at `https://nai-2-9-nai-timeline.lauram93.workers.dev`, and share `https://nai-2-9-nai-timeline.lauram93.workers.dev/release_notes_all/` for review of the intranet block.
+8. When the release is ready to publish, merge the branch into `main`. Cloudflare deploys it to production.
+
+## Intranet HTML block
+
+`scripts/generate_html.py` produces an HTML fragment with inline styles for pasting into the company intranet (Simpplr) as an HTML block. The site also publishes it at `/release_notes_all/` so it can be previewed and shared before it goes on the intranet.
+
+```bash
+npm run notes:html   # writes src/generated/release_notes_all.html
+```
+
+- Copy and paste from `src/generated/release_notes_all.html` into the intranet.
+- The `/release_notes_all/` page wraps the fragment in a plain white page that approximates the intranet. The intranet supplies its own font and page width, but the inline colors and spacing carry over.
+- The page shows whatever was last committed, so re-run `npm run notes:html` and commit whenever release content changes.
+- The page is marked `noindex` and is left out of site search.
 
 See [`scripts/README.md`](scripts/README.md) for setup instructions, API key configuration, and how to run the tests.
 

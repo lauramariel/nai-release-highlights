@@ -10,6 +10,7 @@ __pycache__/
 source_pdfs/
 docs/
 *.html
+!src/generated/*.html
 
 # wrangler files
 .wrangler

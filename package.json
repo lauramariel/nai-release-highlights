@@ -10,6 +10,7 @@
     "check": "astro check",
     "deploy": "npm run build && wrangler deploy",
     "deploy:preview": "npm run build && wrangler versions upload --preview-alias \"$(git rev-parse --abbrev-ref HEAD | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\\n' '-' | sed 's/^-*//;s/-*$//' | cut -c1-40)\"",
+    "notes:html": "python3 scripts/generate_html.py --output src/generated/release_notes_all.html",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
