@@ -1,12 +1,12 @@
 # Nutanix Enterprise AI Release Notes
 
-A static website that publishes structured release notes for Nutanix Enterprise AI. When a new version ships, drop the PDF into `source_pdfs/`, run one command to convert it, and rebuild the site.
+A static website that publishes structured release notes for Nutanix Enterprise AI. When a new version ships, drop the PDF into `source_pdfs/`, run one command to convert it, and push to publish.
 
 ## How it works
 
 1. **Convert** — a Python script extracts text from the PDF and sends it to the Claude API, which returns structured markdown with YAML frontmatter saved to `src/content/releases/`.
 2. **Build** — Astro reads the content files and generates a static site with a version timeline, per-version detail pages, and full-text search via Pagefind.
-3. **Deploy** — the site runs as a Cloudflare Worker (`nai-timeline`). Deploy to production, or upload a branch preview without touching production (see [Deploying](#deploying)).
+3. **Deploy** — the site runs as a Cloudflare Worker (`nai-timeline`) connected to this repo. Pushing to `main` deploys to production; pushing any other branch publishes a preview without touching production (see [Deploying](#deploying)).
 
 ## Site development
 
@@ -19,44 +19,61 @@ npm run preview    # build and run the Worker locally with wrangler dev
 
 ## Deploying
 
-The site deploys to Cloudflare Workers with Wrangler. Run `npx wrangler login` once to authenticate.
+The `nai-timeline` Worker is connected to this GitHub repo through Cloudflare **Workers Builds** (configured in the Cloudflare dashboard under Workers & Pages → `nai-timeline` → Settings → Build, not in this repo). Cloudflare builds every push automatically:
 
-### Branch preview (doesn't affect production)
+| Push to | Result |
+| --- | --- |
+| `main` | Builds and deploys to **production** |
+| any other branch | Builds and uploads a **preview** version; production is untouched |
+
+Each build shows up as a `Workers Builds: nai-timeline` check on the commit in GitHub, with a link to the build logs.
+
+> **Anything pushed or merged to `main` goes live.** Keep unreleased content on a branch until it's ready to publish.
+
+### Branch previews
+
+Push a branch and Cloudflare publishes it at a stable URL for that branch:
+
+```
+https://<branch>-nai-timeline.lauram93.workers.dev
+```
+
+Cloudflare turns characters like `.`, `_` and `/` in the branch name into dashes, so the `nai_2.9` branch is at https://nai-2-9-nai-timeline.lauram93.workers.dev. Every push to the branch updates that URL. The GitHub check also lists a per-version URL (`https://<version-id>-nai-timeline.lauram93.workers.dev`) that always points to that exact build.
+
+Preview URLs are publicly reachable unless they're protected with Cloudflare Access.
+
+### Deploying manually with Wrangler
+
+You can also deploy from your machine without pushing. Run `npx wrangler login` once to authenticate.
 
 ```bash
-npm run deploy:preview
+npm run deploy:preview   # upload a preview for the current branch (doesn't affect production)
+npm run deploy           # deploy to production immediately
 ```
 
-This builds the site and runs `wrangler versions upload --preview-alias <branch>`. It uploads a new Worker version **without promoting it**, so production keeps serving the current version. Wrangler prints a preview URL like:
-
-```
-https://<branch>-nai-timeline.<subdomain>.workers.dev
-```
-
-- The alias comes from the current git branch name, made lowercase with non-alphanumeric characters turned into dashes and cut to 40 characters (`feature/V2_9-Notes` → `feature-v2-9-notes`).
-- Running it again from the same branch updates the same URL.
-- Preview URLs are on `workers.dev` and are publicly reachable unless protected with Cloudflare Access.
-
-### Production
-
-```bash
-npm run deploy
-```
-
-This builds the site and runs `wrangler deploy`, which makes the new version live on the production Worker.
+- `deploy:preview` builds the site and runs `wrangler versions upload --preview-alias <branch>`, which uploads a new version **without promoting it**. The alias is the current branch name, made lowercase, with other characters turned into dashes and cut to 40 characters.
+- `deploy` builds the site and runs `wrangler deploy`. It makes your local build live in production even if it isn't committed or pushed, so prefer merging to `main`.
 
 ## Adding a new release
 
-1. Drop the PDF into `source_pdfs/` — filename must contain the version slug, e.g. `Release-Notes-Nutanix-Enterprise-AI-v2_8.pdf`
-2. Run the conversion script:
+1. Create a branch for the release:
    ```bash
-   python scripts/convert.py source_pdfs/Release-Notes-Nutanix-Enterprise-AI-v2_8.pdf
+   git checkout -b nai_2.9
    ```
-3. Review the generated file in `src/content/releases/v2_8.md` and edit if needed
-4. Rebuild the site:
+2. Drop the PDF into `source_pdfs/` — filename must contain the version slug, e.g. `Release-Notes-Nutanix-Enterprise-AI-v2_9.pdf`
+3. Run the conversion script:
    ```bash
-   npm run build
+   python scripts/convert.py source_pdfs/Release-Notes-Nutanix-Enterprise-AI-v2_9.pdf
    ```
+4. Review the generated file in `src/content/releases/v2_9.md` and edit if needed. The site only picks up files in `src/content/releases/`.
+5. Check it locally with `npm run dev`, then commit and push the branch:
+   ```bash
+   git add src/content/releases/v2_9.md
+   git commit -m "Add v2.9 release notes"
+   git push -u origin nai_2.9
+   ```
+6. Review the [branch preview](#branch-previews) at `https://nai-2-9-nai-timeline.lauram93.workers.dev`.
+7. When the release is ready to publish, merge the branch into `main`. Cloudflare deploys it to production.
 
 See [`scripts/README.md`](scripts/README.md) for setup instructions, API key configuration, and how to run the tests.
 
