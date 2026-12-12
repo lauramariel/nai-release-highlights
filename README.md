@@ -6,7 +6,7 @@ A static website that publishes structured release notes for Nutanix Enterprise 
 
 1. **Convert** — a Python script extracts text from the PDF and sends it to the Claude API, which returns structured markdown with YAML frontmatter saved to `src/content/releases/`.
 2. **Build** — Astro reads the content files and generates a static site with a version timeline, per-version detail pages, and full-text search via Pagefind.
-3. **Deploy** — push to trigger a Cloudflare Pages / Netlify build.
+3. **Deploy** — the site runs as a Cloudflare Worker (`nai-timeline`). Deploy to production, or upload a branch preview without touching production (see [Deploying](#deploying)).
 
 ## Site development
 
@@ -14,8 +14,36 @@ A static website that publishes structured release notes for Nutanix Enterprise 
 npm install
 npm run dev        # local dev server at http://localhost:4321
 npm run build      # production build + Pagefind index
-npm run preview    # preview the production build locally
+npm run preview    # build and run the Worker locally with wrangler dev
 ```
+
+## Deploying
+
+The site deploys to Cloudflare Workers with Wrangler. Run `npx wrangler login` once to authenticate.
+
+### Branch preview (doesn't affect production)
+
+```bash
+npm run deploy:preview
+```
+
+This builds the site and runs `wrangler versions upload --preview-alias <branch>`. It uploads a new Worker version **without promoting it**, so production keeps serving the current version. Wrangler prints a preview URL like:
+
+```
+https://<branch>-nai-timeline.<subdomain>.workers.dev
+```
+
+- The alias comes from the current git branch name, made lowercase with non-alphanumeric characters turned into dashes and cut to 40 characters (`feature/V2_9-Notes` → `feature-v2-9-notes`).
+- Running it again from the same branch updates the same URL.
+- Preview URLs are on `workers.dev` and are publicly reachable unless protected with Cloudflare Access.
+
+### Production
+
+```bash
+npm run deploy
+```
+
+This builds the site and runs `wrangler deploy`, which makes the new version live on the production Worker.
 
 ## Adding a new release
 

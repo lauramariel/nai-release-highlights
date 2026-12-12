@@ -6,6 +6,7 @@
     "enabled": true
   },
   "main": "dist/_worker.js/index.js",
+  "preview_urls": true,
   "compatibility_flags": [
     "global_fetch_strictly_public",
     "nodejs_compat"

@@ -9,6 +9,7 @@
     "preview": "npm run build && wrangler dev",
     "check": "astro check",
     "deploy": "npm run build && wrangler deploy",
+    "deploy:preview": "npm run build && wrangler versions upload --preview-alias \"$(git rev-parse --abbrev-ref HEAD | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\\n' '-' | sed 's/^-*//;s/-*$//' | cut -c1-40)\"",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
