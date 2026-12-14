@@ -1,0 +1,3 @@
+# Per-version detail pages were removed; send old links to that release on the timeline.
+/releases/:version/  /#:version  301
+/releases/:version   /#:version  301
